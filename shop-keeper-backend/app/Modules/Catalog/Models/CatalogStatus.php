@@ -6,4 +6,5 @@ enum CatalogStatus: string
 {
     case Verified = 'verified';
     case Pending = 'pending';
+    case Merged = 'merged';
 }

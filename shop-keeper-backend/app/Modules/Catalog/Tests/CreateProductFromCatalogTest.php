@@ -16,6 +16,7 @@ it('adds a suggested catalog product with the catalog name in the language sent'
         ->assertJsonPath('data.catalog_product.id', $this->tomatoes->id);
 
     expect(ShopProduct::query()->sole()->global_product_id)->toBe($this->tomatoes->id);
+    CatalogScenario::assertLinkedShopsCountsAreExact();
 })->with([['fr', 'Tomate'], ['ar', 'طماطم'], ['en', 'Tomato']]);
 
 it('keeps an own name and needs no language then', function () {

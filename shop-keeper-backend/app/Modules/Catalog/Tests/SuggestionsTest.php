@@ -50,12 +50,15 @@ it('gives the suggestion shape, with the shop product when the shop has it', fun
             'status' => 'verified',
             'barcode' => null,
             'names' => ['fr' => 'Tomate', 'ar' => 'طماطم', 'en' => 'Tomato'],
+            'brand' => null,
+            'format' => null,
+            'merged_into_id' => null,
         ],
-        'shop_product' => ['id' => $mine->uuid(), 'name' => 'Tomates rondes', 'sale_price' => 1900],
+        'shop_product' => ['id' => $mine->uuid(), 'name' => 'Tomates rondes', 'sale_price' => 1900, 'removed_at' => null],
     ]);
     expect($data)->toContain([
         'catalog_product' => null,
-        'shop_product' => ['id' => $own->uuid(), 'name' => 'Tomates séchées maison', 'sale_price' => 9000],
+        'shop_product' => ['id' => $own->uuid(), 'name' => 'Tomates séchées maison', 'sale_price' => 9000, 'removed_at' => null],
     ]);
 });
 

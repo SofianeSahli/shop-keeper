@@ -5,11 +5,14 @@ namespace App\Modules\Catalog\Actions;
 use App\Modules\Catalog\Models\ShopProduct;
 use App\Modules\Catalog\Support\NameComparison;
 use App\Modules\Catalog\Support\ShopProductChanges;
+use App\Shared\Errors\ApiException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 final class UpdateShopProduct
 {
+    private const CONFLICT_STATUS = 409;
+
     public function __construct(private ShopProductNameRules $nameRules) {}
 
     public function handle(ShopProduct $product, ShopProductChanges $changes): ShopProduct
@@ -18,7 +21,12 @@ final class UpdateShopProduct
             $productId = $product->uuid();
             $locked = ShopProduct::query()->whereUuid($productId)->lockForUpdate()->with('globalProduct.names')->firstOrFail();
 
+            if ($locked->isRemoved()) {
+                throw new ApiException(ShopProductNameRules::REMOVED_CODE, self::CONFLICT_STATUS);
+            }
+
             if ($this->isRenamed($locked, $changes)) {
+                $this->refuseIfNameFromCatalog($locked);
                 $this->checkNewName($locked, $changes);
                 $locked->name = $changes->name;
             }
@@ -39,6 +47,13 @@ final class UpdateShopProduct
 
             return $locked;
         });
+    }
+
+    private function refuseIfNameFromCatalog(ShopProduct $product): void
+    {
+        if ($product->name_from_catalog) {
+            throw new ApiException('product.name_from_catalog', self::CONFLICT_STATUS);
+        }
     }
 
     private function isRenamed(ShopProduct $product, ShopProductChanges $changes): bool

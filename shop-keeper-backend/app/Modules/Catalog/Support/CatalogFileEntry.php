@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Support;
 
+use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\CatalogLanguage;
 use App\Modules\Catalog\Models\GlobalProduct;
 use App\Modules\Catalog\Models\GlobalProductName;
@@ -17,6 +18,8 @@ final readonly class CatalogFileEntry
         public ?Barcode $barcode,
         public array $names,
         public array $spellings,
+        public ?string $brandKey,
+        public ?Format $format,
     ) {}
 
     public static function fromArray(mixed $entry): self
@@ -30,7 +33,10 @@ final readonly class CatalogFileEntry
         $names = self::names($entry['names'] ?? null);
         $spellings = self::spellings($entry['spellings'] ?? []);
 
-        return new self($key, $barcode, $names, $spellings);
+        $brandKey = self::brandKey($entry['brand'] ?? null);
+        $format = Format::fromArray($entry['format'] ?? null);
+
+        return new self($key, $barcode, $names, $spellings, $brandKey, $format);
     }
 
     public static function keyOf(mixed $entry): ?string
@@ -46,7 +52,24 @@ final readonly class CatalogFileEntry
             throw new CatalogFileError('key.invalid');
         }
 
+        if (str_starts_with($key, GlobalProduct::PENDING_KEY_PREFIX)) {
+            throw new CatalogFileError('key.reserved');
+        }
+
         return $key;
+    }
+
+    private static function brandKey(mixed $brandKey): ?string
+    {
+        if ($brandKey === null) {
+            return null;
+        }
+
+        if (! is_string($brandKey) || preg_match(Brand::KEY_PATTERN, $brandKey) !== 1) {
+            throw new CatalogFileError('brand.unknown');
+        }
+
+        return $brandKey;
     }
 
     private static function barcode(mixed $barcode): ?Barcode

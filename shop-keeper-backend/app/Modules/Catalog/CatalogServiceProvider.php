@@ -3,6 +3,8 @@
 namespace App\Modules\Catalog;
 
 use App\Modules\Catalog\Console\LoadCatalogCommand;
+use App\Modules\Catalog\Console\MergeCatalogCommand;
+use App\Modules\Catalog\Console\PendingCatalogCommand;
 use App\Modules\Catalog\Models\ShopProduct;
 use App\Modules\Catalog\Policies\ShopProductPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -33,7 +35,7 @@ final class CatalogServiceProvider extends ServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([LoadCatalogCommand::class]);
+            $this->commands([LoadCatalogCommand::class, PendingCatalogCommand::class, MergeCatalogCommand::class]);
         }
     }
 }

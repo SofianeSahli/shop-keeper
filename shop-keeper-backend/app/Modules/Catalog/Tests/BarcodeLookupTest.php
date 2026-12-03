@@ -23,6 +23,9 @@ it('describes a checked catalog product with its key and three names', function 
                 'status' => 'verified',
                 'barcode' => $barcode,
                 'names' => ['fr' => 'Tomate', 'ar' => 'طماطم', 'en' => 'Tomato'],
+                'brand' => null,
+                'format' => null,
+                'merged_into_id' => null,
             ],
             'shop_product' => null,
         ]]);
@@ -39,6 +42,7 @@ it('says when the shop already has the product', function () {
             'id' => $shopProduct->uuid(),
             'name' => 'Tomates',
             'sale_price' => $shopProduct->sale_price,
+            'removed_at' => null,
         ]);
 });
 

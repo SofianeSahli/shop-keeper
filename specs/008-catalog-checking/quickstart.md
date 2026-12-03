@@ -21,7 +21,7 @@ docker compose exec app php artisan test
 docker compose exec app vendor/bin/pint --test
 ```
 
-The volume checks (plan Performance Goals) run on their own: `docker compose exec app php artisan test --group=volume`.
+The volume checks (plan Performance Goals) run on their own: `docker compose exec app php artisan test --group=volume --exclude-group=none` (the default run excludes the group in `phpunit.xml`).
 
 All tests pass. They cover:
 - each endpoint: success, validation, signed-out access, no shop and another shop (FR-036);

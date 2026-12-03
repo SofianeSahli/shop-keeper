@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['id', 'shop_id', 'global_product_id', 'name', 'sale_price', 'purchase_price', 'low_stock_level'])]
+#[Fillable(['id', 'shop_id', 'global_product_id', 'name', 'name_language', 'name_from_catalog', 'sale_price', 'purchase_price', 'low_stock_level', 'removed_at'])]
 class ShopProduct extends Model
 {
     use HasBinaryUuidKey, HasFactory;
@@ -25,6 +25,11 @@ class ShopProduct extends Model
         return $this->belongsTo(GlobalProduct::class);
     }
 
+    public function isRemoved(): bool
+    {
+        return $this->removed_at !== null;
+    }
+
     public function scopeOfShop(Builder $query, int $shopId): void
     {
         $query->where('shop_id', $shopId);
@@ -34,7 +39,7 @@ class ShopProduct extends Model
     {
         static::saving(function (ShopProduct $product): void {
             $product->compared_name = NameComparison::compared($product->name);
-            $product->identity_key = NameComparison::identityKey($product->name);
+            $product->identity_key = $product->name_from_catalog ? null : NameComparison::identityKey($product->name);
         });
     }
 
@@ -45,6 +50,8 @@ class ShopProduct extends Model
             'purchase_price' => 'integer',
             'stock_quantity' => 'integer',
             'low_stock_level' => 'integer',
+            'name_from_catalog' => 'boolean',
+            'removed_at' => 'datetime',
         ];
     }
 

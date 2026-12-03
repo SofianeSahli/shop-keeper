@@ -104,7 +104,7 @@ Chaque feature passe par [Spec Kit](https://github.com/github/spec-kit) : `speci
 | [`005-dark-mode`](specs/005-dark-mode/spec.md) | Thème clair et sombre | Clôturée |
 | [`006-auth-shop`](specs/006-auth-shop/spec.md) | Comptes (Google ou e-mail et mot de passe), vérification en deux étapes par code envoyé par e-mail, magasin du commerçant (backend seul, testable avec Postman) | Clôturée |
 | [`007-catalog-products`](specs/007-catalog-products/spec.md) | Catalogue commun (avec et sans code-barres, noms traduits), produits du magasin et leurs prix, ajout par code-barres ou par nom, doublons bloqués (backend seul) | Clôturée |
-| [`008-catalog-checking`](specs/008-catalog-checking/spec.md) | Vérification des produits du catalogue en attente, fusions, marques et formats ; en attendant, les produits en attente sont vérifiés par le fichier du catalogue et `php artisan catalog:load` | En pause |
+| [`008-catalog-checking`](specs/008-catalog-checking/spec.md) | Vérification des produits du catalogue en attente par commandes serveur et fichiers du catalogue, fusions, marques et formats, produits retirés de la vente (backend seul) | En cours |
 | [`009-suppliers-deliveries`](specs/009-suppliers-deliveries/spec.md) | Carnet de contacts (fournisseurs et clients), achats qui font entrer le stock, paiements enregistrés et soldes par contact (backend seul) | Clôturée |
 | [`010-stock-movements`](specs/010-stock-movements/spec.md) | Stock de départ, corrections après comptage, pertes, historique du stock et alertes de stock bas (backend seul) | En cours |
 
@@ -131,7 +131,7 @@ shop-keeper/
 - [x] Pilote APK et pivot vers la caisse de gestion
 - [x] 006 — Authentification et magasin (backend)
 - [x] 007 — Catalogue commun et produits du magasin
-- [ ] 008 — Vérification du catalogue (en pause)
+- [ ] 008 — Vérification du catalogue (en cours)
 - [x] 009 — Contacts, achats et paiements
 - [ ] 010 — Mouvements de stock et alertes de rupture (en cours)
 - [ ] 011 — Ventes

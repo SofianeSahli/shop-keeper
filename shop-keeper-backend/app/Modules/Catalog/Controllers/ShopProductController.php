@@ -4,6 +4,8 @@ namespace App\Modules\Catalog\Controllers;
 
 use App\Modules\Catalog\Actions\CreateShopProduct;
 use App\Modules\Catalog\Actions\ListLowStockProducts;
+use App\Modules\Catalog\Actions\RemoveShopProduct;
+use App\Modules\Catalog\Actions\RestoreShopProduct;
 use App\Modules\Catalog\Actions\UpdateShopProduct;
 use App\Modules\Catalog\Controllers\Requests\CreateShopProductRequest;
 use App\Modules\Catalog\Controllers\Requests\ListProductsRequest;
@@ -12,6 +14,7 @@ use App\Modules\Catalog\Controllers\Resources\ShopProductResource;
 use App\Modules\Catalog\Models\ShopProduct;
 use App\Shared\CurrentShop;
 use App\Shared\Errors\ApiException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
@@ -22,8 +25,10 @@ final class ShopProductController
     public function index(ListProductsRequest $request, CurrentShop $currentShop): AnonymousResourceCollection
     {
         $pageSize = $request->pageSize();
+        $showsRemoved = $request->showsRemoved();
         $products = ShopProduct::query()
             ->ofShop($currentShop->shopId)
+            ->when($showsRemoved, fn (Builder $query) => $query->whereNotNull('removed_at'), fn (Builder $query) => $query->whereNull('removed_at'))
             ->with('globalProduct.names')
             ->orderBy('compared_name')
             ->orderBy('identity_key')
@@ -75,6 +80,26 @@ final class ShopProductController
         $updatedProduct = $updateShopProduct->handle($foundProduct, $changes);
 
         return new ShopProductResource($updatedProduct);
+    }
+
+    public function remove(string $product, CurrentShop $currentShop, RemoveShopProduct $removeShopProduct): ShopProductResource
+    {
+        $foundProduct = $this->productOfShop($currentShop, $product);
+        Gate::authorize('update', $foundProduct);
+
+        $removedProduct = $removeShopProduct->handle($foundProduct);
+
+        return new ShopProductResource($removedProduct);
+    }
+
+    public function restore(string $product, CurrentShop $currentShop, RestoreShopProduct $restoreShopProduct): ShopProductResource
+    {
+        $foundProduct = $this->productOfShop($currentShop, $product);
+        Gate::authorize('update', $foundProduct);
+
+        $restoredProduct = $restoreShopProduct->handle($foundProduct);
+
+        return new ShopProductResource($restoredProduct);
     }
 
     private function productOfShop(CurrentShop $currentShop, string $productId): ShopProduct

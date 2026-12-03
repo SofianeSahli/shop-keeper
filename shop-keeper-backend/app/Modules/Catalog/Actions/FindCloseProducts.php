@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Actions;
 
 use App\Modules\Catalog\Models\CatalogStatus;
+use App\Modules\Catalog\Models\CatalogTermKind;
 use App\Modules\Catalog\Models\GlobalProduct;
 use App\Modules\Catalog\Models\GlobalProductTerm;
 use App\Modules\Catalog\Models\ShopProduct;
@@ -52,6 +53,7 @@ final class FindCloseProducts
         $verifiedCatalogIds = GlobalProduct::query()->select('id')->where('status', CatalogStatus::Verified);
         $terms = GlobalProductTerm::query()
             ->whereIn('global_product_id', $verifiedCatalogIds)
+            ->where('kind', '!=', CatalogTermKind::Brand)
             ->when($excludedCatalogProductId !== null, fn (Builder $query) => $query->where('global_product_id', '!=', $excludedCatalogProductId))
             ->where(fn (Builder $query) => $this->narrowToPossiblyClose($query, 'compared', $compared))
             ->with('globalProduct.names')
@@ -82,6 +84,7 @@ final class FindCloseProducts
 
         return ShopProduct::query()
             ->ofShop($shopId)
+            ->whereNull('removed_at')
             ->when($renamedProductId !== null, fn (Builder $query) => $query->whereNot(fn (Builder $excluded) => $excluded->whereUuid($renamedProductId)))
             ->where(fn (Builder $query) => $this->narrowToPossiblyClose($query, 'compared_name', $compared))
             ->with('globalProduct.names')

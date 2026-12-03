@@ -8,6 +8,7 @@ use App\Modules\Catalog\Models\GlobalProductTerm;
 use App\Modules\Catalog\Models\ShopProduct;
 use App\Modules\Catalog\Support\NameComparison;
 use App\Modules\Catalog\Support\ProductMatch;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 final class SuggestProducts
@@ -100,6 +101,7 @@ final class SuggestProducts
 
         return ShopProduct::query()
             ->ofShop($shopId)
+            ->where(fn (Builder $query) => $query->whereNull('removed_at')->orWhereNotNull('global_product_id'))
             ->select('*')
             ->selectRaw($rankSql.' AS match_rank', $rankBindings)
             ->where('compared_name', 'like', '%'.$compared.'%')

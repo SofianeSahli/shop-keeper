@@ -15,7 +15,7 @@ final class ReplaceCatalogNames
     public function handle(GlobalProduct $product, array $namesByLanguage, array $spellingsByLanguage): void
     {
         $product->names()->delete();
-        $product->terms()->delete();
+        $product->terms()->whereIn('kind', [CatalogTermKind::Name, CatalogTermKind::Spelling])->delete();
 
         foreach ($namesByLanguage as $language => $name) {
             $product->names()->create(['language' => $language, 'name' => $name]);
