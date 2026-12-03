@@ -13,6 +13,7 @@ final class ShopProductSummaryResource extends JsonResource
             'id' => $this->uuid(),
             'name' => $this->name,
             'sale_price' => $this->sale_price,
+            'removed_at' => $this->removed_at?->toIso8601ZuluString(),
         ];
     }
 }

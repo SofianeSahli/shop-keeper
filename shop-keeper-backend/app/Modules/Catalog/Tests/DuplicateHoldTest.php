@@ -24,8 +24,11 @@ it('holds a close name, shows the closest matches and creates nothing', function
                     'status' => 'verified',
                     'barcode' => null,
                     'names' => ['fr' => 'Tomate', 'ar' => 'طماطم', 'en' => 'Tomato'],
+                    'brand' => null,
+                    'format' => null,
+                    'merged_into_id' => null,
                 ],
-                'shop_product' => ['id' => $this->existing->uuid(), 'name' => 'Tomates', 'sale_price' => 1700],
+                'shop_product' => ['id' => $this->existing->uuid(), 'name' => 'Tomates', 'sale_price' => 1700, 'removed_at' => null],
             ]],
         ]]);
 

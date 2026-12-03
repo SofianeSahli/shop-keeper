@@ -1,5 +1,25 @@
 <!--
 Sync Impact Report
+- Version change: 3.2.0 -> 3.3.0
+- Reason: owner decision of 2026-11-19 for spec 008: there is no platform operator role and no admin API. The shared catalog is checked on the server, through server commands and the catalog files, and the queue shows no shop data. The exception added to principle IV in 3.2.0 is no longer needed and is removed. Platform and shop roles will be designed before spec 014 (employees).
+- Modified principles: IV (shop isolation: the platform operator exception is removed; a user MUST never reach another shop's data, with no exception).
+- Modified constraints: none.
+- Added sections: none.
+- Removed sections: none.
+- Dependent files updated: root CLAUDE.md, shop-keeper-backend/CLAUDE.md, specs/008-catalog-checking/*.
+- Follow-up TODOs: design platform and shop roles before spec 014.
+
+Previous report
+- Version change: 3.1.0 -> 3.2.0
+- Reason: spec 008 (catalog checking): the platform operator checks the shared catalog through a review queue that shows, for each pending product, the names shops gave it and each shop's name and city. Principle IV forbade any user to reach another shop's data, operators included.
+- Modified principles: IV (shop isolation: platform operators may read the shop data needed to maintain the shared catalog, never owner contact details, never through a shop's own endpoints).
+- Modified constraints: none.
+- Added sections: none.
+- Removed sections: none.
+- Dependent files updated: root CLAUDE.md, shop-keeper-backend/CLAUDE.md, specs/008-catalog-checking/plan.md.
+- Follow-up TODOs: none.
+
+Previous report
 - Version change: 3.0.0 -> 3.1.0
 - Reason: owner decision of 2026-11-02 for spec 006: the second factor is not a PIN chosen by the merchant. When two-step sign-in is on, every sign-in emails a new one-time code to the account's address. Securing the mailbox is the email provider's responsibility.
 - Modified principles: VIII (logs: PINs replaced by passwords and one-time codes).
@@ -107,4 +127,4 @@ Amendments MUST be documented in the constitution, versioned using semantic vers
 
 All work in the repository MUST be checked against this constitution during planning, implementation, and review. If a feature violates a mandatory requirement, the work MUST be corrected before it is considered complete. Maintainers MUST preserve a durable architectural record of significant decisions and deviations that are intentionally allowed.
 
-**Version**: 3.1.0 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-11-02
+**Version**: 3.3.0 | **Ratified**: 2026-10-10 | **Last Amended**: 2026-11-19

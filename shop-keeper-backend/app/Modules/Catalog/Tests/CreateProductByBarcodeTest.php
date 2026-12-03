@@ -31,26 +31,37 @@ it('adds a checked catalog product with the catalog name in the language sent', 
         'purchase_price' => 1200,
         'stock_quantity' => 0,
         'low_stock_level' => null,
+        'name_language' => 'ar',
+        'name_from_catalog' => true,
+        'removed_at' => null,
         'catalog_product' => [
             'id' => $tomatoes->id,
             'key' => 'products.tomato',
             'status' => 'verified',
             'barcode' => $this->barcode,
             'names' => ['fr' => 'Tomate', 'ar' => 'طماطم', 'en' => 'Tomato'],
+            'brand' => null,
+            'format' => null,
+            'merged_into_id' => null,
         ],
         'created_at' => $product->created_at->toIso8601ZuluString(),
         'updated_at' => $product->updated_at->toIso8601ZuluString(),
     ]]);
     expect($product->shop_id)->toBe($this->shop->id);
     expect($product->global_product_id)->toBe($tomatoes->id);
+    CatalogScenario::assertLinkedShopsCountsAreExact();
 });
 
-it('keeps the name the merchant sends and has no purchase price by default', function () {
+it('refuses a name for a checked barcode and has no purchase price by default', function () {
     CatalogScenario::tomatoes($this->barcode);
 
-    postProduct($this, ['barcode' => $this->barcode, 'name' => 'Tomates du Cap Bon'])
+    postProduct($this, ['barcode' => $this->barcode, 'name' => 'Tomates du Cap Bon', 'language' => 'fr'])
+        ->assertStatus(422)
+        ->assertJsonPath('error.fields', ['name' => ['name.prohibited']]);
+
+    postProduct($this, ['barcode' => $this->barcode, 'language' => 'fr'])
         ->assertCreated()
-        ->assertJsonPath('data.name', 'Tomates du Cap Bon')
+        ->assertJsonPath('data.name', 'Tomate')
         ->assertJsonPath('data.purchase_price', null);
 });
 
@@ -75,6 +86,7 @@ it('adds an unknown barcode to the catalog as waiting to be checked', function (
     expect($pending->pending_name)->toBe('Biscuit choco');
     expect($pending->pending_language)->toBe('fr');
     expect(ShopProduct::query()->sole()->global_product_id)->toBe($pending->id);
+    CatalogScenario::assertLinkedShopsCountsAreExact();
 });
 
 it('needs a name and a language for an unknown barcode', function () {
@@ -113,18 +125,19 @@ it('refuses the same barcode twice in a shop and points to the existing product'
     $tomatoes = CatalogScenario::tomatoes($this->barcode);
     $existing = CatalogScenario::shopProduct($this->shop, ['global_product_id' => $tomatoes->id]);
 
-    postProduct($this, ['barcode' => $this->barcode, 'name' => 'Autres tomates'])
+    postProduct($this, ['barcode' => $this->barcode, 'language' => 'fr'])
         ->assertStatus(409)
         ->assertExactJson(['error' => ['code' => 'product.already_in_shop', 'existing_product_id' => $existing->uuid()]]);
 });
 
-it('refuses a name identical to another product of the shop', function () {
+it('adds a checked barcode even when an own product of the shop has the same name', function () {
     CatalogScenario::tomatoes($this->barcode);
-    $existing = CatalogScenario::shopProduct($this->shop, ['name' => 'Tomates']);
+    CatalogScenario::shopProduct($this->shop, ['name' => 'Tomate']);
 
     postProduct($this, ['barcode' => $this->barcode, 'language' => 'fr'])
-        ->assertStatus(409)
-        ->assertExactJson(['error' => ['code' => 'product.name_taken', 'existing_product_id' => $existing->uuid()]]);
+        ->assertCreated()
+        ->assertJsonPath('data.name', 'Tomate')
+        ->assertJsonPath('data.name_from_catalog', true);
 });
 
 it('never holds a product added with a barcode for a close name', function () {

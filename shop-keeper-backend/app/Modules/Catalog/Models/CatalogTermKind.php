@@ -6,4 +6,5 @@ enum CatalogTermKind: string
 {
     case Name = 'name';
     case Spelling = 'spelling';
+    case Brand = 'brand';
 }

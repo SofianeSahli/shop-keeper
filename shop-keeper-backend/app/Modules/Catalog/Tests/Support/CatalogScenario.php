@@ -43,6 +43,31 @@ final class CatalogScenario
         return ShopProduct::factory()->create(['shop_id' => $shop->id, ...$attributes]);
     }
 
+    public static function linkedShopProduct(Shop $shop, GlobalProduct $catalogProduct, array $attributes = []): ShopProduct
+    {
+        $product = self::shopProduct($shop, ['global_product_id' => $catalogProduct->id, ...$attributes]);
+
+        if (! $product->isRemoved()) {
+            GlobalProduct::query()->whereKey($catalogProduct->id)->increment('linked_shops_count');
+        }
+
+        return $product;
+    }
+
+    public static function assertLinkedShopsCountsAreExact(): void
+    {
+        $products = GlobalProduct::query()->get();
+
+        foreach ($products as $product) {
+            $freshCount = ShopProduct::query()
+                ->where('global_product_id', $product->id)
+                ->whereNull('removed_at')
+                ->count();
+
+            expect($product->linked_shops_count)->toBe($freshCount);
+        }
+    }
+
     public static function creation(array $fields = []): array
     {
         return ['id' => (string) Str::uuid7(), 'sale_price' => self::SALE_PRICE, ...$fields];

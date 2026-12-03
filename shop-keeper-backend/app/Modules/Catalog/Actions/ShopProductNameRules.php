@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 final class ShopProductNameRules
 {
+    public const REMOVED_CODE = 'product.removed';
+
     private const CONFLICT_STATUS = 409;
 
     public function __construct(private FindCloseProducts $findCloseProducts) {}
@@ -66,7 +68,8 @@ final class ShopProductNameRules
     private function duplicate(string $code, ShopProduct $existing): ApiException
     {
         $existingProductId = $existing->uuid();
+        $answerCode = $existing->isRemoved() ? self::REMOVED_CODE : $code;
 
-        return new ApiException($code, self::CONFLICT_STATUS, details: ['existing_product_id' => $existingProductId]);
+        return new ApiException($answerCode, self::CONFLICT_STATUS, details: ['existing_product_id' => $existingProductId]);
     }
 }

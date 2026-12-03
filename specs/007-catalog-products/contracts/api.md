@@ -9,10 +9,10 @@ Successful responses wrap their content in `data`. The common error shape, field
 **CatalogProduct**:
 
 ```json
-{ "id": 12, "key": "products.tomato", "status": "verified", "barcode": null, "names": { "fr": "Tomate", "ar": "طماطم", "en": "Tomato" } }
+{ "id": 12, "key": "products.tomato", "status": "verified", "barcode": null, "names": { "fr": "Tomate", "ar": "طماطم", "en": "Tomato" }, "brand": null, "format": null, "merged_into_id": null }
 ```
 
-`names` is `null` when `status` is `pending`. Apps identify a catalog product by `id`: its `key` changes when a pending product is checked.
+`names` is `null` unless `status` is `verified`. `status` is `verified`, `pending` or `merged` (008). Apps identify a catalog product by `id`: its `key` changes when a pending product is checked. `brand` (`{ "id", "name" }`), `format` (`{ "quantity", "unit" }`) and `merged_into_id` come from spec 008, which holds the rules.
 
 **ShopProduct**:
 
@@ -22,6 +22,9 @@ Successful responses wrap their content in `data`. The common error shape, field
   "name": "Tomates",
   "sale_price": 1800,
   "purchase_price": 1200,
+  "name_language": "fr",
+  "name_from_catalog": false,
+  "removed_at": null,
   "catalog_product": { "...": "CatalogProduct, or null" },
   "created_at": "2026-11-07T10:15:00Z",
   "updated_at": "2026-11-07T10:15:00Z"
@@ -30,7 +33,12 @@ Successful responses wrap their content in `data`. The common error shape, field
 
 Prices are integer millimes. `purchase_price` may be `null`.
 
-**ShopProductSummary**: `{ "id": "<uuid>", "name": "Tomates", "sale_price": 1800 }`
+Spec 008 adds three fields:
+- `name_language`: `fr`, `ar` or `en`, the language the product was added with (French when none was sent).
+- `name_from_catalog`: `true` when the name is the catalog name in `name_language`. A product added from a checked catalog product with a barcode carries the catalog name: `POST /products` needs `language`, refuses `name` with `name.prohibited`, and `PATCH` with `name` answers 409 `product.name_from_catalog`.
+- `removed_at`: `null` while on sale. `GET /products` lists products on sale only; `GET /products?removed=true` lists the removed ones. See `specs/008-catalog-checking/contracts/api.md` for the remove and restore endpoints and the rest.
+
+**ShopProductSummary**: `{ "id": "<uuid>", "name": "Tomates", "sale_price": 1800, "removed_at": null }`
 
 **Suggestion** (also used for close matches):
 

@@ -7,9 +7,13 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['translation_key', 'status', 'barcode', 'pending_name', 'pending_language'])]
+#[Fillable([
+    'translation_key', 'status', 'barcode', 'pending_name', 'pending_language',
+    'merged_into_id', 'brand_id', 'format_quantity', 'format_unit', 'linked_shops_count', 'checked_at',
+])]
 #[Hidden(['pending_name', 'pending_language'])]
 class GlobalProduct extends Model
 {
@@ -36,9 +40,24 @@ class GlobalProduct extends Model
         return $this->hasMany(GlobalProductTerm::class);
     }
 
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    public function mergedInto(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'merged_into_id');
+    }
+
     public function isVerified(): bool
     {
         return $this->status === CatalogStatus::Verified;
+    }
+
+    public function isMerged(): bool
+    {
+        return $this->status === CatalogStatus::Merged;
     }
 
     public function nameIn(CatalogLanguage $language): ?string
@@ -61,7 +80,13 @@ class GlobalProduct extends Model
 
     protected function casts(): array
     {
-        return ['status' => CatalogStatus::class];
+        return [
+            'status' => CatalogStatus::class,
+            'format_unit' => FormatUnit::class,
+            'format_quantity' => 'integer',
+            'linked_shops_count' => 'integer',
+            'checked_at' => 'datetime',
+        ];
     }
 
     protected static function newFactory(): GlobalProductFactory

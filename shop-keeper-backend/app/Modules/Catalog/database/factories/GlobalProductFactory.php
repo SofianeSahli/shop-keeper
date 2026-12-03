@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\database\factories;
 use App\Modules\Catalog\Actions\ReplaceCatalogNames;
 use App\Modules\Catalog\Models\CatalogLanguage;
 use App\Modules\Catalog\Models\CatalogStatus;
+use App\Modules\Catalog\Models\FormatUnit;
 use App\Modules\Catalog\Models\GlobalProduct;
 use App\Modules\Catalog\Support\Barcode;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -49,6 +50,20 @@ class GlobalProductFactory extends Factory
             'pending_name' => $typedName,
             'pending_language' => $language->value,
         ]);
+    }
+
+    public function merged(?GlobalProduct $into = null): self
+    {
+        return $this->state(fn (): array => [
+            'status' => CatalogStatus::Merged,
+            'barcode' => null,
+            'merged_into_id' => $into?->id ?? GlobalProduct::factory(),
+        ]);
+    }
+
+    public function withFormat(int $quantity, FormatUnit $unit): self
+    {
+        return $this->state(fn (): array => ['format_quantity' => $quantity, 'format_unit' => $unit]);
     }
 
     public static function randomBarcode(string $prefix = '619'): string

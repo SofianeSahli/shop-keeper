@@ -791,7 +791,8 @@
                   "pm.test('product added', () => {",
                   "  pm.response.to.have.status(201);",
                   "  pm.expect(pm.response.json().data.id).to.eql(pm.environment.get('product_id'));",
-                  "});"
+                  "});",
+                  "pm.environment.set('catalog_product_id', pm.response.json().data.catalog_product.id);"
                 ]
               }
             }
@@ -850,8 +851,16 @@
                 "api",
                 "v1",
                 "products"
+              ],
+              "query": [
+                {
+                  "key": "removed",
+                  "value": "true",
+                  "disabled": true
+                }
               ]
-            }
+            },
+            "description": "Lists the products on sale. Enable the removed=true query parameter to list the products removed from sale instead."
           },
           "event": [
             {
@@ -902,6 +911,41 @@
           ]
         },
         {
+          "name": "Read a catalog product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/catalog/products/{{catalog_product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "products",
+                "{{catalog_product_id}}"
+              ]
+            },
+            "description": "Reads the catalog product the added barcode is linked to (waiting to be checked: no names)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('catalog product read', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.id).to.eql(pm.environment.get('catalog_product_id'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Change the prices and low-stock level",
           "request": {
             "method": "PATCH",
@@ -940,6 +984,76 @@
                   "  pm.expect(pm.response.json().data.sale_price).to.eql(1900);",
                   "  pm.expect(pm.response.json().data.purchase_price).to.eql(1300);",
                   "  pm.expect(pm.response.json().data.low_stock_level).to.eql(25);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove a product from sale",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/products/{{product_id}}/remove",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "{{product_id}}",
+                "remove"
+              ]
+            },
+            "description": "Hides the product from the list and the suggestions. The product is never deleted; an add by its barcode or name answers product.removed, and a change answers product.removed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('product removed from sale', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.removed_at).to.not.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Put a product back on sale",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/products/{{product_id}}/restore",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "{{product_id}}",
+                "restore"
+              ]
+            },
+            "description": "Puts the removed product back with the same id, name, prices and catalog link."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('product back on sale', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.removed_at).to.eql(null);",
                   "});"
                 ]
               }

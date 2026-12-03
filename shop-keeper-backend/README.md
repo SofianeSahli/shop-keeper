@@ -47,6 +47,9 @@ Toute la configuration passe par `.env` ; aucun hébergeur n'est encore choisi. 
 | `docker compose exec app vendor/bin/pint` | Formate le code, à lancer avant chaque commit |
 | `docker compose exec app php artisan migrate` | Applique les migrations |
 | `docker compose exec app php artisan catalog:load` | Charge ou met à jour le catalogue commun depuis `app/Modules/Catalog/database/catalog/products.json` ; relancer ne change rien, une entrée fausse arrête tout sans rien modifier |
+| `docker compose exec app php artisan catalog:load` avec `--brands=<fichier>` | Charge aussi les marques depuis `app/Modules/Catalog/database/catalog/brands.json` (par défaut). Une entrée du catalogue peut porter `brand` et `format` ; une entrée dont le code-barres est en attente vérifie ce produit |
+| `docker compose exec app php artisan catalog:pending` | Liste les produits en attente de vérification, les plus utilisés d'abord (`--limit`, `--cursor`) ; aucune donnée de magasin n'est affichée |
+| `docker compose exec app php artisan catalog:merge <de> <vers>` | Fusionne un produit du catalogue dans un autre (`--yes` pour ne pas demander confirmation) |
 | `docker compose exec app composer require <paquet>` | Ajoute un paquet |
 
 ---
